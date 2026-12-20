@@ -84,7 +84,7 @@ Tragende Konzepte, die mehrere Dateien betreffen werden:
 
 `pnpm.overrides` in der package.json hebt transitive Abhängigkeiten des
 `@modelcontextprotocol/sdk` auf gepatchte Versionen an (fast-uri, ip-address,
-hono, @hono/node-server, qs, body-parser) sowie esbuild auf ≥ 0.28.1.
+hono, @hono/node-server, qs, body-parser, cross-spawn) sowie esbuild auf ≥ 0.28.1.
 
 Hintergrund: Das SDK zieht seinen HTTP-**Server**-Stack (express, hono) als
 reguläre dependency mit, auch wenn man ihn nicht benutzt. Hier wird er nicht
@@ -93,6 +93,10 @@ benutzt — importiert werden nur `client/*`, `server/index.js` und
 nicht erreichbar, landet aber beim Nutzer auf der Platte und schlägt in jedem
 `npm audit` auf. Für einen Proxy, der Credentials verwaltet, ist ein sauberes
 Audit die Mühe wert.
+
+Ausnahme ist `cross-spawn`: Darüber startet `client/stdio.js` die stdio-Downstreams,
+der Code läuft also wirklich. Versionen < 7.1.1 erlauben unter Windows Command
+Injection.
 
 Die Overrides übergehen bewusst die Versionsangaben des SDK. Sobald das SDK die
 Bumps selbst mitbringt, gehören sie wieder raus — beim Anheben der SDK-Version
